@@ -1,0 +1,28 @@
+pipeline {
+    agent any
+
+    stages {
+
+        stage('Checkout') {
+            steps {
+                git 'https://github.com/your-username/pet-clinic-project.git'
+            }
+        }
+
+        stage('Build') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh '''
+                pkill -f pet-clinic || true
+                nohup java -jar target/pet-clinic-1.0.0.jar \
+                --server.port=8081 > app.log 2>&1 &
+                '''
+            }
+        }
+    }
+}
